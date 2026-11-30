@@ -90,4 +90,33 @@ class ApprovalOnlyTest extends TestCase
                 && Carbon::parse($job->scheduledFor)->equalTo($when);
         });
     }
+
+    public function test_quick_successive_approvals_get_different_slots(): void
+    {
+        Bus::fake([SchedulePostToPublerJob::class]);
+        \Illuminate\Support\Facades\Http::fake(fn () => \Illuminate\Support\Facades\Http::response(['posts' => []], 200));
+
+        $client = Client::factory()->create(['active' => true]);
+        \App\Models\PublishSlot::create([
+            'client_id' => $client->id, 'day_of_week' => 2, 'time' => '07:30:00',
+            'timezone' => 'Europe/Amsterdam', 'interval_weeks' => 1, 'active' => true,
+        ]);
+        $ch = Channel::create([
+            'client_id' => $client->id, 'network' => 'linkedin',
+            'publer_account_id' => 'acc-li', 'name' => 'LI', 'active' => true,
+        ]);
+
+        $slots = [];
+        foreach ([1, 2, 3] as $n) {
+            $item = ContentItem::create(['client_id' => $client->id, 'title' => "T$n", 'brief' => 'b', 'generated_text' => 't']);
+            $item->status = ContentStatus::InReview;
+            $item->save();
+            $item->channels()->attach($ch->id);
+
+            // Bus is nep: de vorige post komt dus nooit in Publer of op 'ingepland'.
+            $slots[] = app(\App\Services\ApprovalService::class)->approve($item, 'test')->toIso8601String();
+        }
+
+        $this->assertCount(3, array_unique($slots), 'Elke goedkeuring moet een eigen slot krijgen.');
+    }
 }
