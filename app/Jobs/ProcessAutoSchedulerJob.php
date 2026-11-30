@@ -71,6 +71,11 @@ class ProcessAutoSchedulerJob implements ShouldQueue
             return null;
         }
 
+        // Reserveer het moment meteen, zodat een volgende goedkeuring (seconden
+        // later, nog vóór deze post in Publer staat) niet hetzelfde slot kiest.
+        $item->scheduled_for = $slot->copy()->utc();
+        $item->save();
+
         Log::info("Goedgekeurd item #{$item->id} wordt ingepland voor {$slot} (client {$client->id})");
 
         SchedulePostToPublerJob::dispatch($item, $publerAccountIds, $slot->toIso8601String());

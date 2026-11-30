@@ -82,7 +82,9 @@ class Client extends Model
             $utc = $candidate->copy()->utc();
 
             $takenInDb = ContentItem::where('client_id', $this->id)
-                ->whereIn('status', ['ingepland', 'geplaatst'])
+                // 'goedgekeurd' telt mee: dat moment is al gereserveerd bij goedkeuring,
+                // ook al staat de post nog niet in Publer (snel achter elkaar goedkeuren).
+                ->whereIn('status', ['goedgekeurd', 'ingepland', 'geplaatst'])
                 ->whereBetween('scheduled_for', [
                     $utc->copy()->subMinutes(30),
                     $utc->copy()->addMinutes(30),

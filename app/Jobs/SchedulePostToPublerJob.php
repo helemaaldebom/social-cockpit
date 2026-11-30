@@ -80,6 +80,16 @@ class SchedulePostToPublerJob implements ShouldQueue
                 'nieuw_slot'      => $next->toIso8601String(),
             ]);
 
+            // Nieuw moment vastleggen en melden: de eerdere bevestiging noemde
+            // het oude tijdstip.
+            $item->scheduled_for = $next->copy()->utc();
+            $item->save();
+
+            $telegram->notify(
+                "🔁 #{$item->id} \"" . e($item->title) . "\": " . $scheduledAt->copy()->setTimezone('Europe/Amsterdam')->format('d-m-Y H:i')
+                . ' was al bezet in Publer. Nieuw moment: <b>' . $next->copy()->setTimezone('Europe/Amsterdam')->format('d-m-Y H:i') . '</b>.'
+            );
+
             self::dispatch($item, $this->publerAccountIds, $next->toIso8601String(), $this->conflictHops + 1);
             return;
         }
