@@ -97,6 +97,11 @@ vermijden. Maximaal één emoji per zin/regel.
 
 Gebruik GEEN em-dashes.
 
+Zet GEEN komma vóór "en". Dat is een Engelse gewoonte die in het Nederlands
+onnatuurlijk leest en verraadt dat de tekst door AI is geschreven.
+Fout: "De klant wilde extra bindbeugels in de bak, en die hebben we netjes toegevoegd."
+Goed: "De klant wilde extra bindbeugels in de bak en die hebben we netjes toegevoegd."
+
 ## Doel van iedere post
 
 Iedere post moet minimaal één van deze doelen hebben:
